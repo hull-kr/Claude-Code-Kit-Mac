@@ -10,6 +10,8 @@ Instead of typing `/remote-control`, `/bg`, `/rename`, `claude --resume` or `cla
 
 Windows version: [Claude Code Kit](https://github.com/hull-kr/Claude-Code-Kit) · 📖 For detailed usage, see the [CCKit usage notice](https://hull.kr/cckit_/6) (in Korean)
 
+> 🆕 **v1.4.5 - VS Code terminal sessions**: sessions started in a VS Code terminal (and in VS Code-based editors such as Cursor and Windsurf) now work **like Terminal sessions**. Rename, remote on and off, close, restart and image paste all happen inside that VS Code, and a closed session can be continued with **Open in VS Code**. After a reinstall, Prerequisites now reports a failure if the version did not change, and on a newly set up Mac the first launch registers PATH for you. See [VS Code terminal sessions](#vscode).
+>
 > 🆕 **v1.4.3 - Remote control comes back, and commands to turn on remote or close a session**: reopen a session that you closed with remote control on, and **remote control turns on again.** Recent Claude Code versions often reopen such sessions without it, so CCKit turns it back on. From the app you can also say **"Turn on remote for the ○○ session with CCKit"** or **"Close the ○○ session with CCKit"** (`--remote <name>`, `--close <name>`). The Type and State columns in the session list are narrower now. See [Remote control revival and the remote/close commands](#remote-revive).
 >
 > 🆕 **v1.4.2 - Open a new session in Code Mode**: tick **Code Mode (experimental)** in the **New session** window to open just that session in Code Mode (your global settings are not touched). The list has a new **Mode** column (Normal / Code), and every item in the New session window now has a **?** explanation. A new session opened before you log in still gets its group, managed flag, name and remote control. See [Code Mode](#code-mode).
@@ -112,12 +114,16 @@ The **Prerequisites** section in Settings shows **whether Node.js, Python, Git a
 - The latest versions are checked automatically on `nodejs.org`, `python.org`, the Git releases and npm
 - If Homebrew is missing, it is installed first
 - The install **runs in a Terminal window**, so you can see how far it has got. If it asks for a password, enter your Mac login password
+- When the install window finishes, CCKit **measures the version again** and tells you the result (v1.4.5): newly installed, updated, or already up to date. If you reinstalled and the version did not change, it is **reported as a failure.** Close every window that uses the program (Terminal, VS Code) and install again. Homebrew may also not have the newest version yet
+- Only **stable releases** count as the latest version. Pre-releases (rc, beta) are ignored
 
 <img src="docs/images/en/settings-prereq.png" width="760" alt="Settings - Prerequisites">
 
 > 💡 **It is fine if you do not have Claude Code yet.** One click on **[Install]** next to Claude Code in Settings > Prerequisites is all it takes.
 
 ### When a command is not recognized
+
+On a newly set up Mac, a new terminal sometimes cannot find Git, Python or Node even after they are installed. So CCKit **runs the `Register / repair PATH` below once, automatically, on its first launch** (v1.4.5). If you install Homebrew or Claude Code later, it checks again at each launch until both are registered.
 
 If `claude` or `node` is reported as not found, **close the terminal and open a new one.** If that does not help, click **Settings > `Register / repair PATH`**.
 It registers Homebrew and `~/.local/bin` (where claude is installed) in `~/.zprofile` (the existing file is backed up first).
@@ -146,6 +152,7 @@ It registers Homebrew and `~/.local/bin` (where claude is installed) in `~/.zpro
 | 🧩 **Prerequisites** | Check, install and compare versions of Node.js, Python, Git and Claude Code |
 | 🔁 **Remote control revival** | A session closed with remote control on gets it back when reopened. Commands to turn on remote (`--remote`) and close a session (`--close`) |
 | 📲 **Open sessions from the app** | Tell any session open in the mobile or desktop app "Open the ○○ session with CCKit", and the closed session opens and appears in the app's list (`--open <name>`) |
+| 💻 **VS Code terminal sessions** | Sessions started in a VS Code (or VS Code-based) terminal get rename, remote, close, restart and image paste in place; closed sessions open again with **Open in VS Code** |
 | 🖥️ **Desktop app sessions** | Claude Code desktop app sessions appear in the list, groups and Managed tab; **Switch to CLI** explains how to archive them and continue in the terminal |
 | 📢 **Notices** | CCKit news in the panel's Notices page, a news popup and a notice bar at the bottom. "Don't show today", and pausing the bar (resumes after 3 days by default) |
 | 🔔 **Update alerts** | Major updates (such as 1.3 to 1.4) show a popup at every start, and one click installs them. "Hide for 24 hours". CCKit stops for only a few seconds at the end of the install |
@@ -462,6 +469,37 @@ Recent Claude Code versions often reopen a closed session without reattaching re
 - Sessions are found the same way as with `--open` (name or session ID), including what happens when names are shared. The result is shown as a notification.
 
 > **A Mac caveat** - after a reply, Claude Code sometimes shows a suggested next prompt in grey text in the input box. Terminals on the Mac do not report text colors, so CCKit cannot tell this suggestion apart from text you typed yourself. So when a suggestion is showing, CCKit treats it as text being typed and **does not close the session** (and does not turn on remote control either). When in doubt, CCKit chooses not to act. In that case, close the session from the panel.
+
+<a id="vscode"></a>
+### 💻 VS Code terminal sessions (v1.4.5)
+
+If you start `claude` in a terminal inside VS Code, you can do the same things as with a Terminal session. VS Code-based editors such as Cursor, Windsurf and VSCodium work the same way. The Type column shows `fg`; hover over it to see that it is a session opened in a VS Code terminal.
+
+<img src="docs/images/en/vscode-menu.png" width="560" alt="Right-click menu of a VS Code session">
+
+| Feature | For a VS Code session |
+|---|---|
+| Rename, remote on and off | Typed into that VS Code terminal, in place |
+| Close | Ends the session and **closes its terminal tab too.** If something else is running in that tab, the tab is kept |
+| Restart | Closes it and opens it again in **the same editor** (a Cursor session reopens in Cursor) |
+| Image paste `⌃⇧V` | Over a VS Code terminal, the path goes into that terminal. Over the editor, the shortcut is passed back to VS Code |
+| To bg, Bring terminal window to front | Not available (a VS Code terminal has no window of its own to bring up) |
+
+<img src="docs/images/vscode-remote.png" width="760" alt="Remote control turned on in a VS Code terminal">
+
+**Open a closed session in VS Code** - right-click a session in the Closed list and choose **Open in VS Code**. CCKit opens that folder in VS Code and continues the conversation in a new terminal. If VS Code was restarted and brought back an empty terminal, CCKit uses that terminal instead of making a new one.
+
+<img src="docs/images/en/vscode-open.png" width="560" alt="Open in VS Code in the closed-session menu">
+
+<img src="docs/images/vscode-reopen.png" width="760" alt="Session continued in a VS Code terminal">
+
+<img src="docs/images/vscode-paste.png" width="760" alt="Image pasted into a VS Code terminal">
+
+- The first time, CCKit installs a small extension, **CCKit Bridge**, into VS Code. On a Mac no other program can type into a VS Code terminal, so CCKit finds the terminal and sends commands through this extension. The extension only exchanges files on this Mac and does not connect to the internet.
+- If CCKit cannot reach the extension, you see "Couldn't connect to VS Code". Close and reopen that VS Code window, or check that **CCKit Bridge** is enabled in the Extensions list.
+- CCKit does not simulate key presses, so nothing goes into another window or tab, and the app you are using does not change.
+- If you have unsent text in the input box, no command is typed (same as Terminal sessions).
+- Image paste checks whether the mouse is over a terminal, so over the editor the shortcut may reach VS Code a second or two late.
 
 <a id="notice"></a>
 ### 📢 Notices - news popup and notice bar
